@@ -4,6 +4,7 @@ import { pill, hydrateMedia, TagSelect, toast } from '../ui.js';
 import { markdown } from '../markdown.js';
 import { LANGS, hasLyrics, renderInterleave, renderParallel } from '../lyrics.js';
 import { infoRowsHTML } from './post.js';
+import { hasSingable } from '../timed.js';
 
 const TABS = [
   { key: 'posts', label: 'Posts', icon: '☰' },
@@ -216,7 +217,7 @@ export function homeView(ctx) {
             <h2 class="post-title"><a href="${href}">${titleHTML(p)}</a></h2>
             ${t.vi ? `<p class="post-vi">${esc(t.vi)}</p>` : ''}
             <div class="hero-tags">${tags(p, 'circle')}${tags(p, 'source')}</div>
-            <div class="fmeta muted small">Đăng ${fmtDate(p.createdAt)} · <a href="${href}">Mở bài riêng →</a>${editable ? ` · <a href="#/edit/${esc(p.id)}">✎ Sửa</a>` : ''}</div>
+            <div class="fmeta muted small">Đăng ${fmtDate(p.createdAt)} · <a href="${href}">Mở bài riêng →</a>${hasSingable(p) ? ` · <a href="#/sing/${esc(p.id)}">🎤 Singable</a>` : ''}${editable ? ` · <a href="#/edit/${esc(p.id)}">✎ Sửa</a>` : ''}</div>
           </div>
         </div>
       </header>

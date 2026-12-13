@@ -8,6 +8,7 @@ import { homeView } from './views/home.js';
 import { postView } from './views/post.js';
 import { editorView } from './views/editor.js';
 import { trashView } from './views/trash.js';
+import { singableListView, singView } from './views/sing.js';
 
 const SITE = 'CPhnggg Vietsub Storage';
 const DEMO = new URLSearchParams(location.search).has('demo');
@@ -59,11 +60,13 @@ function render() {
   else if (parts[0] === 'new') v = editorView(ctx, null);
   else if (parts[0] === 'edit' && parts[1]) v = editorView(ctx, parts[1]);
   else if (parts[0] === 'trash') v = trashView(ctx);
+  else if (parts[0] === 'singable') v = singableListView(ctx);
+  else if (parts[0] === 'sing' && parts[1]) v = singView(ctx, parts[1]);
   else v = homeView(ctx);
   app.current = v;
   viewEl.replaceChildren(v.el);
   document.title = v.title ? `${v.title} · ${SITE}` : SITE;
-  document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', (parts[0] || 'home') === a.dataset.nav));
+  document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', ({ sing: 'singable' }[parts[0]] || parts[0] || 'home') === a.dataset.nav));
   if (parts[0] !== undefined || !params.toString()) window.scrollTo(0, 0);
 }
 

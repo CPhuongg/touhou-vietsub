@@ -37,6 +37,9 @@ Kho lưu trữ các bản vietsub nhạc Touhou. Đây là trang tĩnh, chạy t
    Bấm **Lưu**, hoặc `Ctrl+S`.
 
    Bạn cũng có thể **sửa nhanh** ngay ở tab **Bảng** trên trang chủ: bấm vào một ô (tiêu đề, Circle, Album, Release…), sửa, rồi bấm ra ngoài hoặc nhấn Esc/Enter. Thay đổi được lưu ngay. **Release** và **Event** dùng chung cho các bài cùng album: sửa ở một bài thì các bài cùng album cũng đổi theo. Khi gán album cho một bài còn trống Release hoặc Event, bài đó lấy luôn giá trị từ các bài cùng album.
+
+   **Bản Singable (lời Việt hát được):** trong trình soạn có phần **Singable**. Dán nội dung file lời có thời gian (**SRT**, **LRC**, **ASS** của Aegisub, hoặc WebVTT), bấm **Chọn file lời…**, hoặc kéo-thả file vào ô. Lời thường không có thời gian vẫn lưu được, nhưng sẽ không chạy theo nhạc. Bài có bản singable sẽ hiện ở trang **Singable** trên menu (`#/singable`). Trang phát (`#/sing/<id>`) chạy lời theo video YouTube của bài: dòng đang hát sáng lên và tự cuộn, bấm vào dòng nào thì tua tới đó. Ở chế độ biên tập bạn chọn được nguồn **File trong máy** để canh theo file nhạc của mình. Nếu video YouTube lệch giờ so với file bạn canh thời gian (ví dụ có đoạn mở đầu dài hơn), chỉnh **Lệch YouTube**: số dương nghĩa là video chậm hơn. Có thể chỉnh trong trình soạn, hoặc bấm −0.1s/+0.1s ngay trên trang phát rồi **Lưu**.
+
 4. Đăng lên GitHub:
 
    ```bash
@@ -106,7 +109,8 @@ app/js/main.js          khởi động, điều hướng, chế độ đọc/bi�
 app/js/source.js        nguồn dữ liệu: HTTP (chỉ đọc) / thư mục máy / demo
 app/js/store.js         đọc, ghi bài, thùng rác, tag, tìm kiếm
 app/js/lyrics.js        tách đoạn, ghép dòng JP/RM/VI
+app/js/timed.js         đọc lời có thời gian (SRT/LRC/ASS/VTT) cho bản singable
 app/js/markdown.js      Markdown đơn giản cho Other/Comment
 app/js/ui.js            modal, toast, ô chọn tag
-app/js/views/*.js       trang chủ, bài viết, trình soạn, thùng rác
+app/js/views/*.js       trang chủ, bài viết, trình soạn, thùng rác, singable
 ```

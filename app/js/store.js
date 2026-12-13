@@ -23,6 +23,8 @@ export const EMPTY_POST = () => ({
   lyrics: { jp: '', rm: '', en: '', vi: '' },
   other: '',
   comment: '',
+  // Bản lời tiếng Việt hát được: SRT / LRC / ASS hoặc lời thường
+  singable: { lyrics: '', offset: 0, note: '', addedAt: '' },
   createdAt: '',
   updatedAt: '',
   trashedAt: null,
@@ -41,6 +43,13 @@ export function normalizePost(raw) {
   for (const k of ['titleJP', 'titleRM', 'titleVI', 'release', 'cover', 'youtube', 'audio', 'audioName', 'other', 'comment']) {
     p[k] = p[k] == null ? '' : String(p[k]);
   }
+  const sg = p.singable && typeof p.singable === 'object' ? p.singable : {};
+  p.singable = {
+    lyrics: sg.lyrics == null ? '' : String(sg.lyrics),
+    offset: Number.isFinite(Number(sg.offset)) ? Number(sg.offset) : 0,
+    note: sg.note == null ? '' : String(sg.note),
+    addedAt: sg.addedAt ? String(sg.addedAt) : '',
+  };
   p.accent = isHex(p.accent) ? p.accent.toLowerCase() : '';
   p.trashedAt = p.trashedAt || null;
   return p;
@@ -140,7 +149,7 @@ export class Store {
 
   searchText(p) {
     if (!p._search) {
-      const parts = [p.titleJP, p.titleRM, p.titleVI, p.release, p.other, p.comment, p.lyrics.jp, p.lyrics.rm, p.lyrics.en, p.lyrics.vi];
+      const parts = [p.titleJP, p.titleRM, p.titleVI, p.release, p.other, p.comment, p.lyrics.jp, p.lyrics.rm, p.lyrics.en, p.lyrics.vi, p.singable.lyrics];
       for (const f of TAG_FIELDS) parts.push(...(p[f.key] || []));
       Object.defineProperty(p, '_search', { value: norm(parts.join('\n')), enumerable: false, writable: true, configurable: true });
     }

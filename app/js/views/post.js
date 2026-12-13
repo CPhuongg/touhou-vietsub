@@ -4,6 +4,7 @@ import { pill, hydrateMedia, confirmBox, toast } from '../ui.js';
 import { markdown } from '../markdown.js';
 import { LANGS, hasLyrics, renderInterleave, renderParallel, renderSingle } from '../lyrics.js';
 import { tagHref } from './home.js';
+import { hasSingable } from '../timed.js';
 
 const MODES = [
   { key: 'interleave', label: 'Xen kẽ' },
@@ -73,6 +74,14 @@ export function postView(ctx, id) {
             }
             ${canPlayAudio ? `<div class="local-audio"><audio controls preload="metadata" data-media="${esc(p.audio)}"></audio><div class="muted small">🔒 File trong máy: ${esc(p.audioName || p.audio)} (không đưa lên GitHub)</div></div>` : ''}
           </section>`
+          : ''
+      }
+
+      ${
+        hasSingable(p) && !p.trashedAt
+          ? `<section class="block sing-cta"><h2 class="block-h">Singable</h2>
+            <p>Có bản lời Việt hát được cho bài này, lời chạy theo nhạc và sáng dòng đang hát.</p>
+            <a class="btn primary" href="#/sing/${esc(p.id)}">🎤 Hát theo lời Việt →</a></section>`
           : ''
       }
 

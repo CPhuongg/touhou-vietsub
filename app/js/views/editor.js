@@ -4,6 +4,7 @@ import { TagSelect, toast, hydrateMedia } from '../ui.js';
 import { EMPTY_POST } from '../store.js';
 import { markdown } from '../markdown.js';
 import { LANGS, align } from '../lyrics.js';
+import { parseTimed, FORMAT_LABEL, fmtTime } from '../timed.js';
 
 const MAX_COVER = 1200;
 
@@ -110,6 +111,21 @@ export function editorView(ctx, id) {
         <summary>Xem trước ghép dòng</summary>
         <div class="align-body"></div>
       </details>
+    </section>
+
+    <section class="eblock sing-edit">
+      <div class="block-head"><h2 class="block-h">Singable</h2><span class="sg-status muted small"></span></div>
+      <p class="muted small">Lời tiếng Việt hát được. Dán nội dung file <strong>SRT</strong>, <strong>LRC</strong>, <strong>ASS</strong> (Aegisub) hoặc WebVTT, chọn file, hoặc kéo-thả file vào ô. Lời thường không có thời gian cũng được, chỉ là không chạy theo nhạc. Để trống nếu bài chưa có bản singable.</p>
+      <div class="sg-row">
+        <button type="button" class="btn sg-pick">Chọn file lời…</button>
+        <input type="file" accept=".srt,.lrc,.ass,.ssa,.vtt,.txt,text/plain" class="sg-input" hidden>
+        <label class="field sg-offset"><span>Lệch YouTube (giây)</span><input class="input" type="number" name="sgOffset" step="0.1" value="${esc(p.singable.offset || 0)}"></label>
+        <span class="muted small">Dương nếu video YouTube chậm hơn file bạn canh thời gian.</span>
+      </div>
+      <textarea class="input sg-lyrics" name="sgLyrics" rows="12" lang="vi" spellcheck="false" placeholder="1&#10;00:00:12,500 --> 00:00:15,800&#10;Câu hát đầu tiên…">${esc(p.singable.lyrics)}</textarea>
+      <details class="sg-preview"><summary>Xem trước các câu</summary><div class="sg-preview-body"></div></details>
+      <label class="field"><span>Ghi chú cho bản singable <span class="muted">(tuỳ chọn, hỗ trợ **đậm**, [link](…))</span></span>
+        <textarea class="input" name="sgNote" rows="2" lang="vi" placeholder="Vd. hát theo bản off vocal, tone gốc…">${esc(p.singable.note)}</textarea></label>
     </section>
 
     ${['other', 'comment']
@@ -406,6 +422,62 @@ export function editorView(ctx, id) {
   for (const t of Object.values(lyInputs)) t.addEventListener('input', renderAlignSoon);
   renderAlign();
 
+  /* ---------- singable ---------- */
+  const sgText = root.querySelector('.sg-lyrics');
+  const sgInput = root.querySelector('.sg-input');
+  const sgStatus = root.querySelector('.sg-status');
+  const sgPrev = root.querySelector('.sg-preview-body');
+  function renderSingable() {
+    const { format, cues } = parseTimed(sgText.value);
+    if (!format) {
+      sgStatus.textContent = 'Chưa có';
+      sgPrev.innerHTML = '<p class="muted small">Chưa có lời.</p>';
+      return;
+    }
+    const timed = format !== 'plain';
+    const bad = timed ? cues.filter((c, i) => c.end < c.start || (i && c.start < cues[i - 1].start)).length : 0;
+    sgStatus.innerHTML = timed
+      ? `${FORMAT_LABEL[format]} · ${cues.length} câu · ${fmtTime(cues[0].start)} → ${fmtTime(cues[cues.length - 1].end)}${bad ? ` · <span class="badge warn">${bad} câu sai thứ tự/thời gian</span>` : ''}`
+      : `<span class="badge warn">${FORMAT_LABEL.plain}</span> · ${cues.length} dòng`;
+    sgPrev.innerHTML = `<ol class="sg-cues">${cues
+      .slice(0, 400)
+      .map((c) => `<li>${timed ? `<span class="sl-time">${fmtTime(c.start)}</span>` : ''}<span>${esc(c.text).replace(/\n/g, ' / ')}</span></li>`)
+      .join('')}</ol>`;
+  }
+  async function takeTimedFile(file) {
+    if (!file) return;
+    if (file.size > 2_000_000) {
+      toast('File quá lớn, có phải file lời không?', 'error');
+      return;
+    }
+    sgText.value = (await file.text()).replace(/^﻿/, '').replace(/\r\n?/g, '\n');
+    renderSingable();
+    markDirty();
+    const { format } = parseTimed(sgText.value);
+    toast(format === 'plain' ? `Đã đọc “${file.name}” nhưng không thấy thời gian.` : `Đã nạp ${FORMAT_LABEL[format]} từ “${file.name}”.`, format === 'plain' ? 'info' : 'ok');
+  }
+  root.querySelector('.sg-pick').addEventListener('click', () => sgInput.click());
+  sgInput.addEventListener('change', () => {
+    takeTimedFile(sgInput.files[0]);
+    sgInput.value = '';
+  });
+  sgText.addEventListener('dragover', (e) => {
+    if ([...(e.dataTransfer?.types || [])].includes('Files')) {
+      e.preventDefault();
+      sgText.classList.add('over');
+    }
+  });
+  sgText.addEventListener('dragleave', () => sgText.classList.remove('over'));
+  sgText.addEventListener('drop', (e) => {
+    const f = e.dataTransfer?.files?.[0];
+    if (!f) return;
+    e.preventDefault();
+    sgText.classList.remove('over');
+    takeTimedFile(f);
+  });
+  sgText.addEventListener('input', debounce(renderSingable, 250));
+  renderSingable();
+
   /* ---------- markdown xem trước ---------- */
   root.querySelectorAll('[data-md]').forEach((b) =>
     b.addEventListener('click', () => {
@@ -436,6 +508,17 @@ export function editorView(ctx, id) {
       accent: isHex(accent) ? accent : '',
       lyrics: Object.fromEntries(LANGS.map((l) => [l.key, lyInputs[l.key].value.replace(/\r\n?/g, '\n').replace(/\s+$/, '')])),
     };
+    {
+      const lyrics = sgText.value.replace(/\r\n?/g, '\n').trim();
+      const off = Number(fd.get('sgOffset'));
+      data.singable = {
+        lyrics,
+        offset: Number.isFinite(off) ? Math.round(off * 100) / 100 : 0,
+        note: fd.get('sgNote').trim(),
+        // Ngày thêm bản singable: giữ ngày cũ, đặt mới khi lần đầu có lời
+        addedAt: lyrics ? p.singable?.addedAt || new Date().toISOString() : '',
+      };
+    }
     for (const f of TAG_FIELDS) data[f.key] = selects[f.key].getValue();
     if (!data.titleJP && !data.titleRM && !data.titleVI) {
       toast('Cần ít nhất một tiêu đề.', 'error');

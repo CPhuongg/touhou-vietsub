@@ -673,3 +673,71 @@ a.tag:hover { border-color: transparent; text-decoration: underline; text-underl
   .post .hero-inner, .fpost .hero-inner { padding: 16px 16px 16px 21px; }
   .fpost .post-body { padding: 0 16px 12px 21px; }
 }
+
+/* =========================================================
+   Singable: lời Việt hát được, chạy theo nhạc
+   ========================================================= */
+.sing-page { padding-top: 28px; }
+.page-head { max-width: 720px; margin-bottom: 26px; }
+.page-title { font-family: var(--font-display); font-size: clamp(1.8rem, 4vw, 2.5rem); margin: 0 0 6px; }
+.page-head .search { margin-top: 14px; max-width: 420px; }
+.gcover { position: relative; }
+.sing-badge { position: absolute; right: 8px; bottom: 8px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 1px var(--border); font-size: 0.9rem; }
+
+.post.sing { max-width: 1120px; overflow: clip; }
+.sing-cta p { margin: 0 0 12px; }
+
+.sing-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 36px; padding: 0 32px 28px 37px; border-top: 1px solid var(--border); }
+.sing-media { position: sticky; top: 78px; align-self: start; display: flex; flex-direction: column; gap: 12px; padding-top: 24px; }
+.sing-media .local-audio { margin-top: 0; }
+.sing-src { align-self: flex-start; }
+.sing-status { font-variant-numeric: tabular-nums; }
+.sing-clock { font-weight: 700; color: var(--text); }
+.sing-tune { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--text-2); }
+.sing-tune output { min-width: 3.4em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sing-note { font-size: 0.92rem; border-top: 1px solid var(--border); padding-top: 12px; }
+
+.sing-lines-wrap { position: relative; max-height: calc(100vh - 110px); overflow-y: auto; overscroll-behavior: contain; padding: 24px 6px 30vh 0; scrollbar-width: thin; }
+.sing-lines { list-style: none; margin: 0; padding: 0; }
+.sl { margin: 0; }
+.sl.gap { margin-top: 1.1em; }
+.sl-text { display: block; }
+.sl > .sl-text, .sl-btn {
+  display: flex; gap: 12px; align-items: baseline; width: 100%; text-align: left;
+  font: inherit; font-size: 1.22rem; line-height: 1.45; font-weight: 600;
+  padding: 6px 10px; margin-left: -10px; border: 0; border-radius: var(--radius); background: none;
+  color: var(--text);
+}
+.sing-lines.timed .sl-btn { color: var(--text-2); cursor: pointer; transition: color 0.25s, transform 0.25s; transform-origin: left center; }
+.sl-btn:hover { background: var(--pa-tint); color: var(--text); }
+.sl-btn:focus-visible { outline: 2px solid var(--pa); outline-offset: 1px; }
+.sing-lines.timed .sl.past .sl-btn { color: var(--muted); opacity: 0.75; }
+.sing-lines.timed .sl.on .sl-btn { color: var(--pa-ink); font-weight: 800; transform: scale(1.04); }
+.sl-time { display: none; flex: none; min-width: 4.2em; font-size: 0.74rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.show-times .sl-time { display: inline; }
+.sing-follow { position: sticky; bottom: 12px; display: block; margin: 0 auto; box-shadow: var(--shadow); }
+
+@media (max-width: 900px) {
+  .sing-stage { grid-template-columns: 1fr; padding: 0 16px 20px 21px; }
+  .sing-media { top: 0; z-index: 3; background: var(--surface); padding: 12px 0 10px; border-bottom: 1px solid var(--border); margin: 0 -16px 0 -21px; padding-left: 21px; padding-right: 16px; }
+  .sing-media .sing-note, .sing-media .sing-tune { display: none; }
+  /* Video dính trên đầu nhưng không cao quá 1/3 màn hình để còn chỗ cho lời */
+  .sing-media .yt { width: min(100%, calc(32vh * 16 / 9)); }
+  .sing-media { gap: 8px; }
+  .sing-lines-wrap { max-height: none; overflow: visible; padding: 14px 0 40vh; }
+  .sl > .sl-text, .sl-btn { font-size: 1.08rem; }
+  .sing-follow { position: fixed; left: 50%; transform: translateX(-50%); bottom: 16px; z-index: 5; }
+}
+@media (min-width: 720px) and (max-width: 900px) { .sing-media { top: 64px; } }
+
+/* Trình soạn: phần Singable */
+.sg-row { display: flex; align-items: flex-end; gap: 10px 14px; flex-wrap: wrap; margin: 10px 0 12px; }
+.sg-row .field { margin: 0; }
+.sg-offset input { width: 110px; }
+.sg-lyrics { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.86rem; line-height: 1.55; }
+.sg-lyrics.over { outline: 2px dashed var(--pa); outline-offset: 2px; }
+.sg-preview { margin: 10px 0 14px; }
+.sg-preview summary { cursor: pointer; font-weight: 600; font-size: 0.88rem; }
+.sg-cues { list-style: none; margin: 10px 0 0; padding: 0; max-height: 320px; overflow: auto; font-size: 0.9rem; }
+.sg-cues li { display: flex; gap: 12px; padding: 3px 0; border-bottom: 1px solid var(--border); }
+.sg-cues .sl-time { display: inline; }

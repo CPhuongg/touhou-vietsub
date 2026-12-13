@@ -30,6 +30,34 @@ Em lần theo tên người
 Xin đừng quên đêm nay
 Ở phía bên kia ảo mộng`;
 
+// Bản singable mẫu: SRT, LRC và lời thường
+const SING_LINES = ['Dốc trăng ngân lối em về', 'Một mình bước, gió khẽ kề', 'Chuông ngân xa trong đêm', 'Gọi giấc mơ êm đềm', 'Sân đền hoa rơi bay', 'Tên người em khẽ ghi', 'Đừng quên đêm nay nhé', 'Bên kia ảo mộng này'];
+const srtTime = (s) => {
+  const ms = Math.round(s * 1000);
+  const p2 = (n, l = 2) => String(n).padStart(l, '0');
+  return `${p2(Math.floor(ms / 3600000))}:${p2(Math.floor(ms / 60000) % 60)}:${p2(Math.floor(ms / 1000) % 60)},${p2(ms % 1000, 3)}`;
+};
+const SING_SRT = SING_LINES.map((l, i) => {
+  const st = 2 + i * 3 + (i >= 4 ? 4 : 0);
+  return `${i + 1}\n${srtTime(st)} --> ${srtTime(st + 2.6)}\n${l}\n`;
+}).join('\n');
+const SING_LRC = SING_LINES.map((l, i) => `[00:${String(3 + i * 4).padStart(2, '0')}.00]${l}`).join('\n');
+
+/** File WAV im lặng để thử phát nhạc trong demo. */
+function silentWav(sec) {
+  const rate = 8000;
+  const n = rate * sec;
+  const buf = new ArrayBuffer(44 + n);
+  const v = new DataView(buf);
+  const w = (o, str) => [...str].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+  w(36, 'data'); v.setUint32(40, n, true);
+  new Uint8Array(buf, 44).fill(128);
+  return new Blob([buf], { type: 'audio/wav' });
+}
+
 const VI_MISMATCH = VI.replace('Em lần theo tên người', 'Em lần theo\ntên người');
 
 const SAMPLES = [
@@ -92,8 +120,14 @@ export function demoSeed() {
       cover: i === 5 ? '' : `media/${id}-cover.svg`,
       accent: i === 5 ? '' : PALETTE[i % PALETTE.length][i % 2],
       youtube: '',
-      audio: '',
-      audioName: '',
+      audio: i === 0 ? 'media-private/demo-01.wav' : '',
+      audioName: i === 0 ? 'demo-im-lang.wav' : '',
+      singable: {
+        lyrics: i === 0 ? SING_SRT : i === 2 ? SING_LRC : i === 3 ? SING_LINES.slice(0, 4).join('\n') + '\n\n' + SING_LINES.slice(4).join('\n') : '',
+        offset: 0,
+        note: i === 0 ? 'Bản demo: file nhạc im lặng, chỉ để thử lời chạy.' : '',
+        addedAt: i < 4 ? created : '',
+      },
       lyrics: { jp: JP, rm: i % 4 === 2 ? '' : RM, vi: i === 1 ? VI_MISMATCH : VI },
       other:
         i === 0
@@ -107,6 +141,7 @@ export function demoSeed() {
     };
     files[`posts/${id}.json`] = p;
     if (p.cover) files[p.cover] = cover([...jp][0], i);
+    if (p.audio) files[p.audio] = silentWav(40);
     index.push({ id, updatedAt: created });
   });
   files['index.json'] = index;
